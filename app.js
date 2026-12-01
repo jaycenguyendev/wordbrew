@@ -953,6 +953,76 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+const FONT_KEY = "wordbrew:font";
+const FONT_SETS = [
+  { id: "classic", name: "Cà phê cổ điển", serif: "Playfair Display", sans: "Be Vietnam Pro", query: "" },
+  { id: "soft", name: "Mềm mại", serif: "Fraunces", sans: "Inter", query: "family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600" },
+  { id: "journal", name: "Tạp chí cổ", serif: "Cormorant Garamond", sans: "Lexend", query: "family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Lexend:wght@400;500;600" },
+  { id: "modern", name: "Hiện đại", serif: "Montserrat", sans: "Nunito", query: "family=Montserrat:ital,wght@0,500;0,600;0,700;1,500&family=Nunito:wght@400;500;600", sansDisplay: true },
+];
+
+function loadFontCSS(set) {
+  if (!set.query || document.querySelector(`link[data-font="${set.id}"]`)) return;
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?${set.query}&display=swap`;
+  link.dataset.font = set.id;
+  document.head.appendChild(link);
+}
+
+function applyFont(id) {
+  const set = FONT_SETS.find((f) => f.id === id) || FONT_SETS[0];
+  loadFontCSS(set);
+  const root = document.documentElement.style;
+  root.setProperty("--serif", `"${set.serif}", ${set.sansDisplay ? "system-ui, sans-serif" : "Georgia, serif"}`);
+  root.setProperty("--sans", `"${set.sans}", system-ui, sans-serif`);
+  store.set(FONT_KEY, set.id);
+  document.querySelectorAll(".fopt").forEach((b) => b.classList.toggle("on", b.dataset.font === set.id));
+}
+
+function renderFontMenu() {
+  const current = store.get(FONT_KEY, "classic");
+  $("fontMenu").innerHTML =
+    '<div class="ftitle">Font chữ</div>' +
+    FONT_SETS.map(
+      (f) => `<button class="fopt${f.id === current ? " on" : ""}" data-font="${f.id}" role="menuitemradio" aria-checked="${f.id === current}">
+        <span class="aa" style="font-family:'${f.serif}'">Aa</span>
+        <span><b style="font-family:'${f.serif}'">${f.name}</b><small style="font-family:'${f.sans}'">${f.serif} · ${f.sans}</small></span>
+        <span class="tick" aria-hidden="true">✓</span></button>`
+    ).join("");
+}
+
+function setFontMenu(open) {
+  $("fontMenu").hidden = !open;
+  $("fontBtn").setAttribute("aria-expanded", String(open));
+  if (!open) return;
+  FONT_SETS.forEach(loadFontCSS);
+  const menu = $("fontMenu");
+  menu.style.right = "0px";
+  const r = menu.getBoundingClientRect();
+  const gutter = 12;
+  if (r.left < gutter) menu.style.right = `${r.left - gutter}px`;
+}
+
+$("fontBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  setFontMenu($("fontMenu").hidden);
+});
+$("fontMenu").addEventListener("click", (e) => {
+  const btn = e.target.closest(".fopt");
+  if (!btn) return;
+  applyFont(btn.dataset.font);
+  document.querySelectorAll(".fopt").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.font === btn.dataset.font)));
+});
+document.addEventListener("click", (e) => {
+  if (!$("fontMenu").hidden && !e.target.closest(".fontpick")) setFontMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("fontMenu").hidden) setFontMenu(false);
+});
+
+renderFontMenu();
+applyFont(store.get(FONT_KEY, "classic"));
 renderHero();
 renderShelf();
 if (currentDeck()) openDeck(currentId, "resume");

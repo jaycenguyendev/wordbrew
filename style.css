@@ -17,6 +17,21 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0
 .links a{color:inherit;text-decoration:none}
 .links a:hover{color:var(--espresso)}
 @media(max-width:700px){.links{display:none}}
+.nav-right{display:flex;align-items:center;gap:10px}
+.fontpick{position:relative}
+.font-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--espresso);background:transparent;color:var(--espresso);cursor:pointer;font:600 15px var(--serif);transition:background .2s,color .2s}
+.font-btn:hover,.font-btn[aria-expanded="true"]{background:var(--espresso);color:var(--foam)}
+.fontmenu{position:absolute;right:0;top:calc(100% + 10px);z-index:60;width:min(300px,calc(100vw - 32px));background:var(--foam);border:1px solid var(--line);border-radius:12px;padding:8px;
+  box-shadow:0 24px 60px -24px rgba(40,20,10,.45);animation:pour .3s cubic-bezier(.2,.8,.2,1)}
+.fontmenu .ftitle{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mocha);padding:8px 10px 6px}
+.fopt{display:flex;gap:14px;align-items:center;width:100%;padding:10px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left;color:var(--espresso)}
+.fopt:hover{background:var(--paper)}
+.fopt.on{background:var(--cream)}
+.fopt .aa{flex:none;width:46px;font-size:28px;line-height:1;text-align:center}
+.fopt b{display:block;font-size:14px;font-weight:600}
+.fopt small{display:block;font-size:11.5px;color:var(--mocha);margin-top:2px}
+.fopt .tick{margin-left:auto;font-size:14px;color:var(--good);visibility:hidden}
+.fopt.on .tick{visibility:visible}
 .pill{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--espresso);color:var(--foam);border-radius:999px;text-decoration:none;
   padding:12px 22px;font:600 11px var(--sans);letter-spacing:2px;text-transform:uppercase;transition:transform .2s,background .2s,color .2s}
 .pill:hover{background:#3d2b21}
@@ -30,7 +45,7 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0
 .link.danger:hover{color:var(--bad)}
 
 .hero{display:grid;grid-template-columns:1.05fr 1fr;min-height:600px;border-radius:4px;overflow:hidden;background:var(--paper)}
-@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr);min-height:0}}
 .latte{position:relative;min-height:460px;overflow:hidden;
   background:radial-gradient(120% 90% at 20% 10%,#e8d3b8 0,transparent 55%),radial-gradient(90% 80% at 90% 100%,#b8875f 0,transparent 60%),
   conic-gradient(from 200deg at 60% 55%,#c89b72,#e9d5bb,#b07f57,#dcc0a0,#c89b72)}
@@ -44,9 +59,9 @@ nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0
 .float:nth-child(odd){animation-duration:7s;animation-delay:-2s}
 @keyframes bob{50%{translate:0 -12px}}
 .hero-copy{padding:56px 48px;display:flex;flex-direction:column;justify-content:center}
-@media(max-width:860px){.hero-copy{padding:36px 20px}}
+@media(max-width:860px){.hero-copy{padding:36px 20px}h1{font-size:clamp(34px,12vw,72px)}}
 .eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mocha);margin:0 0 18px}
-h1{font-family:var(--serif);font-weight:600;font-size:clamp(46px,7.4vw,96px);line-height:.92;letter-spacing:-2px;margin:0 0 24px;text-transform:uppercase}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,7.4vw,96px);line-height:.92;letter-spacing:-2px;margin:0 0 24px;text-transform:uppercase}
 .lead{max-width:380px;color:var(--mocha);font-size:14px;line-height:1.7;margin:0 0 28px}
 
 section.block{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:90px 0 50px;border-bottom:1px solid var(--line)}
@@ -143,7 +158,7 @@ mark{background:linear-gradient(var(--latte),var(--latte)) no-repeat 0 92%/0% 35
 .mini .card{cursor:pointer}
 .mini .f-in{padding:12px}
 .mini .tagtop{font-size:8px;letter-spacing:1.5px}
-.mini .tagword{font-size:clamp(14px,4.2vw,20px);margin:8px 0 3px}
+.mini .tagword{font-size:clamp(12px,3.5vw,19px);margin:8px 0 3px;overflow-wrap:normal;letter-spacing:-.3px}
 .mini .mean{font-size:clamp(13px,3.8vw,17px);margin:6px 0}
 .mini .def,.mini .ex,.mini .foot span{display:none}
 .mini .ipa{font-size:10px}
