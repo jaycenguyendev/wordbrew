@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard mockup v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1b1b1e; --bg2:#242428; --line:#34343a; --text:#f4f1ea; --muted:#9a968e;
+  --frame:#fbfaf5; --gold:#d6a24a; --ink:#151515;
+  --good:#3fbf7f; --bad:#ff6b5b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.sky i{position:absolute;border-radius:50%;background:#55555c;animation:twinkle var(--d,3s) ease-in-out infinite alternate}
+.sky b{position:absolute;width:12px;height:12px;background:#4a4a52;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle var(--d,4s) ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.1)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:26px 16px 60px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:26px}
+.logo{font-family:Anton,sans-serif;font-size:30px;letter-spacing:1px;text-transform:uppercase}
+.logo em{font-style:normal;color:var(--gold)}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 12px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.step{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin:0 0 10px;font-weight:600}
+
+.panel{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px}
+textarea{width:100%;min-height:160px;resize:vertical;background:#1a1a1d;color:var(--text);border:1px solid var(--line);border-radius:12px;
+  padding:14px;font:500 15px/1.7 "Be Vietnam Pro",sans-serif;outline:0}
+textarea:focus{border-color:var(--gold)}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 14px}
+.hint b{color:var(--text)}
+.btn{border:0;cursor:pointer;font:700 14px "Be Vietnam Pro",sans-serif;padding:12px 18px;border-radius:12px;transition:transform .15s,filter .15s;letter-spacing:.3px}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:var(--gold);color:#241a08}
+.btn-line{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn-bad{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn-good{background:var(--good);color:#06301b}
+.progress{height:6px;background:#1a1a1d;border-radius:99px;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.status{font-size:13px;color:var(--muted);margin-top:8px;min-height:20px}
+
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:12px;margin-top:16px}
+.thumb{background:var(--frame);border-radius:8px;padding:5px;animation:deal .55s cubic-bezier(.2,1.4,.4,1) both}
+.thumb .tp{height:66px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--gold);display:flex;align-items:center;justify-content:center;
+  font:28px Anton,sans-serif;color:rgba(255,255,255,.9)}
+.thumb .tl{font:15px Anton,sans-serif;color:var(--ink);text-transform:uppercase;text-align:center;padding:5px 2px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb.loading .tp{background:linear-gradient(90deg,#e9e5da 0,#f7f4ec 50%,#e9e5da 100%)!important;background-size:200% 100%!important;animation:shimmer 1s linear infinite;color:transparent}
+@keyframes deal{from{opacity:0;transform:translateY(40px) rotate(-10deg) scale(.6)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+.stage{display:flex;flex-direction:column;align-items:center}
+.viewport{position:relative;width:min(100%,330px);aspect-ratio:5/7;perspective:1200px;margin-top:4px}
+.tilt{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .25s ease-out}
+.reel{position:absolute;inset:0;transform-style:preserve-3d}
+.card{position:absolute;inset:0;transform-style:preserve-3d;cursor:grab;touch-action:none}
+.card.dragging{cursor:grabbing}
+.flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,1.35,.45,1)}
+.card.flipped .flipper{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--frame);border-radius:16px;padding:12px;
+  box-shadow:0 30px 60px -20px rgba(0,0,0,.7);overflow:hidden}
+.back{transform:rotateY(180deg)}
+.edge{position:absolute;left:6%;right:6%;bottom:-12px;height:24px;background:#d8d5cc;border-radius:0 0 14px 14px;z-index:-1}
+.frame{position:absolute;inset:12px;border-radius:6px;box-shadow:inset 0 0 0 2px var(--gold),inset 0 0 0 5px var(--frame),inset 0 0 0 6px var(--gold);pointer-events:none;z-index:3}
+.art{position:absolute;left:12px;right:12px;top:12px;height:68%;border-radius:6px 6px 0 0;overflow:hidden;background:var(--c)}
+.art .blob{position:absolute;width:85%;aspect-ratio:1;border-radius:50%;background:var(--c2);right:-18%;bottom:-22%}
+.art .blob2{position:absolute;width:40%;aspect-ratio:1;border-radius:50%;background:var(--c2);left:-10%;top:12%;opacity:.6}
+.art .glyph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:150px/1 Anton,sans-serif;color:#fff;
+  text-transform:uppercase;transform:rotate(-8deg);text-shadow:6px 6px 0 rgba(0,0,0,.12)}
+.art .spark{position:absolute;width:16px;height:16px;background:#fff;opacity:.85;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:twinkle 1.6s ease-in-out infinite alternate}
+.badge{position:absolute;top:14px;left:14px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.22);color:#fff;
+  display:flex;align-items:center;justify-content:center;font:18px Anton,sans-serif;z-index:2}
+.speak{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;
+  font-size:17px;z-index:4;transition:transform .2s}
+.speak:hover{transform:scale(1.1)}
+.speak.playing{animation:ring 1s ease-out}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 20px rgba(255,255,255,0)}}
+.label{position:absolute;left:12px;right:12px;bottom:12px;top:calc(68% + 12px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 16px}
+.label h2{margin:0;font:clamp(28px,8vw,38px)/1 Anton,sans-serif;color:var(--ink);text-transform:uppercase;letter-spacing:.5px}
+.label p{margin:6px 0 0;font-size:11px;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:#3b3a36}
+.sheen{position:absolute;inset:0;border-radius:16px;pointer-events:none;z-index:5;
+  background:radial-gradient(circle at var(--gx,50%) var(--gy,0%),rgba(255,255,255,.35),transparent 45%);mix-blend-mode:soft-light}
+
+.back .art{height:46%}
+.back .art .meaning{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:16px 22px;color:#fff}
+.back .art .meaning small{font-size:10px;letter-spacing:3px;font-weight:700;opacity:.85}
+.back .art .meaning strong{font-size:24px;line-height:1.25;margin-top:6px}
+.back .info{position:absolute;left:12px;right:12px;bottom:12px;top:calc(46% + 12px);padding:14px 20px 18px;display:flex;flex-direction:column;gap:10px;color:var(--ink)}
+.back .def{font-size:12.5px;line-height:1.45;color:#55534d;margin:0}
+.back .ex{font-size:15px;line-height:1.45;margin:0;font-weight:500}
+.back .ex .vi{display:block;font-size:12.5px;color:#6b685f;font-style:italic;font-weight:400;margin-top:4px}
+mark{background:linear-gradient(var(--c),var(--c)) no-repeat 0 100%/0% 40%;color:inherit;font-weight:700;padding:0 1px}
+.card.flipped mark{animation:hl .5s .6s ease-out forwards}
+@keyframes hl{to{background-size:100% 40%}}
+
+.stamp{position:absolute;top:40%;left:50%;z-index:6;padding:6px 16px;border:4px solid;border-radius:10px;font:28px Anton,sans-serif;letter-spacing:2px;
+  background:rgba(251,250,245,.9);opacity:0;pointer-events:none;transform:translate(-50%,-50%) rotate(-12deg) scale(1.4)}
+.stamp.good{color:var(--good)}.stamp.bad{color:var(--bad)}
+.stamp.on{animation:stamp .35s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes stamp{to{opacity:1;transform:translate(-50%,-50%) rotate(-12deg) scale(1)}}
+
+.burst{position:absolute;width:14px;height:14px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+  pointer-events:none;z-index:20;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--bx),var(--by)) rotate(180deg) scale(.2);opacity:0}}
+
+.controls{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+.counter{display:flex;gap:18px;margin-top:16px;font-size:13px;color:var(--muted)}
+.counter b{color:var(--text)}
+.keys{font-size:12px;color:#6f6c66;margin-top:8px}
+kbd{border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:inherit;color:var(--muted)}
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;
+  opacity:0;transform:scale(.85);transition:.5s cubic-bezier(.3,1.4,.4,1);pointer-events:none}
+.done.show{opacity:1;transform:none;pointer-events:auto}
+.done h3{font:40px Anton,sans-serif;text-transform:uppercase;margin:0;color:var(--gold)}
+.done p{color:var(--muted);margin:0 0 14px}
+
+.notes{margin-top:44px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.note{border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13px;line-height:1.55;color:var(--muted)}
+.note h4{margin:0 0 4px;color:var(--text);font:16px Anton,sans-serif;letter-spacing:.5px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="wrap">
+  <header>
+    <div class="logo">Word<em>Cards</em></div>
+    <div class="pill">Mockup v2 · dữ liệu mẫu</div>
+  </header>
+
+  <div class="grid">
+    <section>
+      <p class="step">01 · Dán list từ vựng</p>
+      <div class="panel">
+        <textarea id="list">resilient
+break down
+take off - cất cánh
+eloquent
+procrastinate
+journey</textarea>
+        <p class="hint">Mỗi dòng 1 từ, hoặc cách nhau bằng dấu phẩy. Muốn tự ghi nghĩa: <b>từ - nghĩa</b></p>
+        <button class="btn btn-gold" id="gen">Tạo flashcard</button>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="status" id="status"></div>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </section>
+
+    <section class="stage">
+      <p class="step">02 · Học — chạm để lật, kéo để chấm</p>
+      <div class="viewport" id="viewport">
+        <div class="tilt" id="tilt"><div class="reel" id="reel"></div></div>
+        <div class="done" id="done">
+          <h3>Hết bộ thẻ</h3>
+          <p id="doneText"></p>
+          <button class="btn btn-gold" id="again">Ôn lại từ chưa thuộc</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-bad" id="noBtn">← Chưa thuộc</button>
+        <button class="btn btn-line" id="flipBtn">Lật thẻ</button>
+        <button class="btn btn-good" id="yesBtn">Đã thuộc →</button>
+      </div>
+      <div class="counter"><span>Còn lại <b id="left">0</b></span><span>Đã thuộc <b id="known">0</b></span><span>Chưa thuộc <b id="unknown">0</b></span></div>
+      <div class="keys"><kbd>Space</kbd> lật · <kbd>→</kbd> đã thuộc · <kbd>←</kbd> chưa thuộc · <kbd>S</kbd> phát âm</div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div class="note"><h4>Thẻ bài</h4>Khung trắng, viền vàng kép, số thứ tự góc trái. Màu thẻ theo loại từ: danh từ xanh lá, động từ cam, tính từ xanh dương, cụm động từ vàng.</div>
+    <div class="note"><h4>Reel cuộn dọc</h4>Bấm "Tạo flashcard" thì cả bộ thẻ cuộn nhanh như máy quay số rồi dừng nảy ở thẻ đầu. Chuyển thẻ cũng cuộn dọc như vậy.</div>
+    <div class="note"><h4>Nghiêng 3D</h4>Thẻ nghiêng theo con trỏ chuột kèm vệt sáng bóng. Lật thẻ xoay 3D, mặt sau tô màu lên từ trong câu ví dụ.</div>
+    <div class="note"><h4>Đóng dấu</h4>Kéo phải hoặc bấm → hiện dấu THUỘC và tung sao, kéo trái hiện HỌC LẠI. Hết bộ có màn tổng kết.</div>
+  </div>
+</div>
+
+<script>
+const SAMPLE={
+  "resilient":{pos:"adjective",ipa:"/rɪˈzɪl.jənt/",vi:"kiên cường, mau phục hồi",def:"Able to recover quickly after something difficult happens.",ex:"Children are often surprisingly resilient after a big move.",exVi:"Trẻ em thường kiên cường đến bất ngờ sau một lần chuyển nhà lớn."},
+  "break down":{pos:"phrasal verb",ipa:"/breɪk daʊn/",vi:"hỏng hóc; suy sụp",def:"(of a machine) to stop working.",ex:"Our car broke down on the way to the airport.",exVi:"Xe của chúng tôi bị hỏng trên đường ra sân bay.",hl:"broke down"},
+  "take off":{pos:"phrasal verb",ipa:"/teɪk ɒf/",vi:"cất cánh",def:"(of an aircraft) to leave the ground and begin to fly.",ex:"The plane will take off in twenty minutes.",exVi:"Máy bay sẽ cất cánh sau hai mươi phút nữa."},
+  "eloquent":{pos:"adjective",ipa:"/ˈel.ə.kwənt/",vi:"có tài hùng biện",def:"Fluent or persuasive in speaking or writing.",ex:"She gave an eloquent speech about climate change.",exVi:"Cô ấy đã có một bài phát biểu hùng hồn về biến đổi khí hậu."},
+  "procrastinate":{pos:"verb",ipa:"/prəˈkræs.tɪ.neɪt/",vi:"trì hoãn, chần chừ",def:"To delay doing something that you should do.",ex:"I always procrastinate when I have a big report to write.",exVi:"Tôi luôn trì hoãn mỗi khi phải viết một báo cáo lớn."},
+  "journey":{pos:"noun",ipa:"/ˈdʒɜː.ni/",vi:"chuyến đi, hành trình",def:"An act of travelling from one place to another.",ex:"The journey from Hanoi to Hue takes about twelve hours by train.",exVi:"Chuyến đi từ Hà Nội đến Huế mất khoảng mười hai tiếng bằng tàu."}
+};
+const PALETTE={noun:["#2f6e48","#3f8a5c"],verb:["#f28c28","#f7a54d"],adjective:["#7f9fd6","#9db6e2"],"phrasal verb":["#e9c46a","#f1d58d"],adverb:["#e48a8a","#eda5a5"],other:["#8a7fc7","#a59be0"]};
+const $=id=>document.getElementById(id);
+let queue=[],known=0,unknownList=[],busy=false;
+
+(function sky(){const s=$("sky");for(let i=0;i<46;i++){const n=document.createElement(i%4?"i":"b");
+  if(n.tagName==="I"){const z=2+Math.random()*4;n.style.width=n.style.height=z+"px"}
+  n.style.left=Math.random()*100+"%";n.style.top=Math.random()*100+"%";n.style.setProperty("--d",(2+Math.random()*3)+"s");n.style.animationDelay=(-Math.random()*4)+"s";s.appendChild(n)}})();
+
+function parse(text){const seen=new Set();
+  return text.split(/[\n,]/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.split(/\s+[-:]\s+/);return{word:m[0].toLowerCase(),own:m[1]}})
+    .filter(x=>!seen.has(x.word)&&seen.add(x.word));}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function highlight(sentence,word){const re=new RegExp("\\b("+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i");return esc(sentence).replace(re,"<mark>$1</mark>")}
+function colors(pos){return PALETTE[pos]||PALETTE.other}
+function speak(text,btn){if(btn){btn.classList.remove("playing");void btn.offsetWidth;btn.classList.add("playing")}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+function cardHTML(c,n){const [c1,c2]=colors(c.pos);
+  return `<div class="card" style="--c:${c1};--c2:${c2}"><div class="edge"></div>
+  <div class="stamp good">THUỘC</div><div class="stamp bad">HỌC LẠI</div>
+  <div class="flipper">
+   <div class="face front"><div class="art"><div class="blob"></div><div class="blob2"></div><div class="glyph">${esc(c.word[0])}</div>
+      <i class="spark" style="left:70%;top:18%"></i><i class="spark" style="left:16%;top:70%;animation-delay:.5s;width:10px;height:10px"></i></div>
+     <div class="badge">${n}</div><button class="speak" aria-label="Phát âm">🔊</button>
+     <div class="label"><h2>${esc(c.word)}</h2><p>${esc(c.pos)} · ${esc(c.ipa)}</p></div><div class="frame"></div><div class="sheen"></div></div>
+   <div class="face back"><div class="art"><div class="blob"></div><div class="meaning"><small>${esc(c.word.toUpperCase())}</small><strong>${esc(c.vi)}</strong></div></div>
+     <div class="badge">${n}</div><button class="speak" aria-label="Đọc câu ví dụ">🔊</button>
+     <div class="info"><p class="def">${esc(c.def)}</p>${c.ex?`<p class="ex">${highlight(c.ex,c.hl||c.word)}<span class="vi">${esc(c.exVi)}</span></p>`:""}</div>
+     <div class="frame"></div><div class="sheen"></div></div>
+  </div></div>`;}
+
+function mount(c,n){const w=document.createElement("div");w.innerHTML=cardHTML(c,n);const el=w.firstElementChild;
+  const sp=el.querySelectorAll(".speak");
+  sp[0].onclick=e=>{e.stopPropagation();speak(c.word,sp[0])};sp[1].onclick=e=>{e.stopPropagation();speak(c.ex||c.word,sp[1])};
+  attachDrag(el);return el;}
+
+function animate(el,frames,opts){return el.animate(frames,{fill:"forwards",...opts}).finished}
+
+async function spinTo(cards){
+  const reel=$("reel");reel.innerHTML="";
+  const strip=[...cards,...cards,...cards].slice(0,Math.max(8,cards.length+4));
+  for(let i=0;i<strip.length;i++){
+    const el=mount(strip[i],(i%cards.length)+1);reel.appendChild(el);
+    const isLast=i===strip.length-1;
+    const dur=isLast?620:Math.max(70,180-i*12);
+    await animate(el,[{transform:"translateY(115%)",filter:"blur(6px)"},{transform:isLast?"translateY(-4%)":"translateY(-115%)",filter:isLast?"blur(0)":"blur(6px)",offset:isLast?.75:1},...(isLast?[{transform:"translateY(0)",filter:"blur(0)"}]:[])],
+      {duration:dur,easing:isLast?"cubic-bezier(.2,.9,.3,1)":"linear"});
+    if(!isLast)el.remove();
+  }
+  reel.innerHTML="";
+}
+
+$("gen").onclick=async()=>{
+  if(busy)return;busy=true;
+  const items=parse($("list").value);const th=$("thumbs");th.innerHTML="";$("bar").style.width="0";$("done").classList.remove("show");
+  const ts=items.map((it,i)=>{const d=document.createElement("div");d.className="thumb loading";d.style.animationDelay=i*80+"ms";
+    d.innerHTML=`<div class="tp">${esc(it.word[0])}</div><div class="tl">${esc(it.word)}</div>`;th.appendChild(d);return d});
+  const cards=[];
+  for(let i=0;i<items.length;i++){
+    $("status").textContent=`Đang tạo ${i+1}/${items.length}…`;
+    await new Promise(r=>setTimeout(r,350+Math.random()*300));
+    const s=SAMPLE[items[i].word]||{pos:"other",ipa:"",vi:"(chưa có nghĩa)",def:"",ex:"",exVi:""};
+    const c={word:items[i].word,...s,vi:items[i].own||s.vi};cards.push(c);
+    ts[i].classList.remove("loading");ts[i].querySelector(".tp").style.background=colors(c.pos)[0];
+    $("bar").style.width=((i+1)/items.length*100)+"%";
+  }
+  $("status").textContent=`Xong — ${cards.length} thẻ đã sẵn sàng`;
+  queue=cards.slice();known=0;unknownList=[];
+  await spinTo(cards);
+  showTop();busy=false;
+};
+
+function showTop(){
+  $("reel").innerHTML="";
+  if(queue.length){const total=queue.length+known+unknownList.length;$("reel").appendChild(mount(queue[0],total-queue.length+1))}
+  $("left").textContent=queue.length;$("known").textContent=known;$("unknown").textContent=unknownList.length;
+  if(!queue.length)finish();
+}
+const topCard=()=>$("reel").querySelector(".card");
+function flip(){const t=topCard();if(t&&!busy)t.classList.toggle("flipped")}
+
+function burst(){const v=$("viewport");for(let i=0;i<14;i++){const b=document.createElement("i");b.className="burst";
+  const a=Math.random()*Math.PI*2,r=120+Math.random()*90;b.style.left="50%";b.style.top="45%";
+  b.style.setProperty("--bx",Math.cos(a)*r+"px");b.style.setProperty("--by",Math.sin(a)*r+"px");
+  b.style.background=["#d6a24a","#fff","#3fbf7f"][i%3];v.appendChild(b);setTimeout(()=>b.remove(),850)}}
+
+async function decide(ok,fromX){
+  const t=topCard();if(!t||busy)return;busy=true;
+  t.querySelector(ok?".stamp.good":".stamp.bad").classList.add("on");if(ok)burst();
+  await new Promise(r=>setTimeout(r,260));
+  const c=queue.shift();ok?known++:unknownList.push(c);
+  const x=fromX||0;
+  const out=animate(t,[{transform:`translateX(${x}px) rotate(${x/18}deg)`},{transform:`translate(${x+(ok?60:-60)}px,-120%) rotate(${ok?14:-14}deg)`,filter:"blur(3px)",opacity:0}],{duration:380,easing:"cubic-bezier(.5,0,.8,.4)"});
+  let next=null;
+  if(queue.length){const total=queue.length+known+unknownList.length;next=mount(queue[0],total-queue.length+1);$("reel").appendChild(next);
+    animate(next,[{transform:"translateY(115%)",filter:"blur(5px)"},{transform:"translateY(-3%)",filter:"blur(0)",offset:.8},{transform:"translateY(0)"}],{duration:520,easing:"cubic-bezier(.2,.9,.3,1)"})}
+  await out;t.remove();
+  if(next)next.getAnimations().forEach(a=>a.finished.then(()=>{a.commitStyles();a.cancel()}));
+  busy=false;showTop();
+}
+
+function attachDrag(el){let sx=0,dx=0,down=false,moved=false;
+  el.addEventListener("pointerdown",e=>{if(busy||e.target.closest(".speak"))return;down=true;moved=false;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;el.classList.add("dragging")}
+    el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    const g=el.querySelector(".stamp.good"),b=el.querySelector(".stamp.bad");
+    g.style.opacity=Math.max(0,Math.min(1,dx/120));b.style.opacity=Math.max(0,Math.min(1,-dx/120))});
+  el.addEventListener("pointerup",()=>{if(!down)return;down=false;el.classList.remove("dragging");
+    if(!moved){flip();return}
+    el.querySelectorAll(".stamp").forEach(s=>s.style.opacity="");
+    if(Math.abs(dx)>110){decide(dx>0,dx)}else{el.style.transform=""}});
+}
+
+const vp=$("viewport"),tilt=$("tilt");
+vp.addEventListener("pointermove",e=>{if(e.buttons)return;const r=vp.getBoundingClientRect();const px=(e.clientX-r.left)/r.width,py=(e.clientY-r.top)/r.height;
+  tilt.style.transform=`rotateY(${(px-.5)*16}deg) rotateX(${(.5-py)*12}deg)`;
+  vp.querySelectorAll(".sheen").forEach(s=>{s.style.setProperty("--gx",px*100+"%");s.style.setProperty("--gy",py*100+"%")})});
+vp.addEventListener("pointerleave",()=>{tilt.style.transform=""});
+
+function finish(){$("doneText").textContent=`Thuộc ${known} từ · còn ${unknownList.length} từ cần ôn`;
+  $("again").style.display=unknownList.length?"":"none";$("done").classList.add("show");burst()}
+$("again").onclick=async()=>{const list=unknownList;queue=list.slice();known=0;unknownList=[];$("done").classList.remove("show");busy=true;await spinTo(list);busy=false;showTop()};
+$("flipBtn").onclick=flip;$("yesBtn").onclick=()=>decide(true);$("noBtn").onclick=()=>decide(false);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;
+  if(e.code==="Space"){e.preventDefault();flip()}
+  if(e.key==="ArrowRight")decide(true);if(e.key==="ArrowLeft")decide(false);
+  if(e.key.toLowerCase()==="s"){const t=topCard();if(t&&queue[0])speak(queue[0].word,t.querySelector(".speak"))}});
+$("gen").click();
+</script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordbrew Flashcards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">Wordbrew<small>FLASHCARDS</small></div>
+    <div class="links"><a href="#brew">Pha thẻ</a><a href="#taste">Học</a><a href="#quiz">Quiz</a><a href="#shelf">Bộ thẻ của tôi</a></div>
+    <a class="pill sm" href="#brew">Bắt đầu</a>
+  </nav>
+
+  <header class="hero">
+    <div class="latte" id="latte">
+      <div class="cup"><svg viewBox="0 0 100 100" fill="none" stroke="#fbf3e6" stroke-linecap="round" aria-hidden="true">
+        <path d="M50 22 C44 40 44 60 50 82" stroke-width="2.4"/>
+        <path d="M36 34 Q50 26 64 34" stroke-width="5"/><path d="M33 44 Q50 34 67 44" stroke-width="5.5"/>
+        <path d="M32 54 Q50 43 68 54" stroke-width="6"/><path d="M34 64 Q50 53 66 64" stroke-width="5.5"/>
+        <path d="M39 73 Q50 65 61 73" stroke-width="4.5"/><circle cx="50" cy="28" r="5" fill="#fbf3e6" stroke="none"/></svg></div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">English, freshly brewed</p>
+      <h1>Brew your vocabulary</h1>
+      <p class="lead">Dán một list từ vựng, Wordbrew pha thành bộ flashcard có phiên âm, nghĩa tiếng Việt và câu ví dụ. Rê chuột hoặc chạm vào thẻ để lật thử.</p>
+      <div><a class="pill" href="#brew">Pha bộ thẻ đầu tiên</a></div>
+    </div>
+  </header>
+
+  <section class="block" id="brew">
+    <div class="num">1</div>
+    <div class="two">
+      <div>
+        <p class="eyebrow">Bước một</p>
+        <h2>Paste your list</h2>
+        <input id="deckName" class="field" placeholder="Tên bộ thẻ, ví dụ: IELTS tuần 1" maxlength="60">
+        <textarea id="list" placeholder="resilient&#10;break down&#10;take off - cất cánh"></textarea>
+        <p class="hint">Mỗi dòng 1 từ, hoặc cách nhau bằng dấu phẩy. Muốn tự ghi nghĩa: <b>từ - nghĩa</b>.<br>Hoặc dán theo khối đánh số: <b>số → từ → /phiên âm/ → nghĩa → câu ví dụ → câu dịch</b>, thẻ sẽ giữ đúng nội dung bạn nhập.</p>
+        <button class="pill" id="gen">Pha flashcard</button>
+        <div class="steam"><i id="bar"></i></div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+      <div class="menu">
+        <h3>Today's menu</h3>
+        <div class="sub" id="menuSub">Chưa có từ nào</div>
+        <div id="rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="taste">
+    <div class="num">2</div>
+    <div class="study">
+      <div class="study-copy">
+        <p class="eyebrow">Bước hai</p>
+        <h2>Taste every word</h2>
+        <p class="deck-title" id="deckTitle">Chưa chọn bộ thẻ</p>
+        <div class="counter"><div>Còn lại<b id="left">0</b></div><div>Đã thuộc<b id="known">0</b></div><div>Học lại<b id="unknown">0</b></div></div>
+        <div class="ctrl">
+          <button class="pill ghost" id="noBtn">← Học lại</button>
+          <button class="pill ghost" id="flipBtn">Lật thẻ</button>
+          <button class="pill" id="yesBtn">Đã thuộc →</button>
+        </div>
+        <div class="tools">
+          <button class="link" id="shuffleBtn">Xáo thẻ</button>
+          <button class="link" id="restartBtn">Học lại từ đầu</button>
+        </div>
+        <div class="keys"><kbd>Space</kbd> lật · <kbd>→</kbd> đã thuộc · <kbd>←</kbd> học lại · <kbd>S</kbd> phát âm</div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="empty" id="empty"><h3>Chưa có thẻ</h3><p>Pha một bộ thẻ ở bước một, hoặc chọn bộ có sẵn bên dưới.</p></div>
+        <div class="done" id="done"><h3>Cạn tách</h3><p id="doneText"></p><button class="pill" id="again">Ôn lại từ chưa thuộc</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="quiz">
+    <div class="num">3</div>
+    <div>
+      <p class="eyebrow">Bước ba</p>
+      <h2>Quiz time</h2>
+      <div id="quizSetup">
+        <p class="deck-title" id="quizDeck">Chưa chọn bộ thẻ</p>
+        <p class="opt-label">Dạng câu hỏi</p>
+        <div class="chips" id="quizTypes">
+          <label class="chip"><input type="checkbox" value="vi2en" checked><span>Nghĩa → chọn từ</span></label>
+          <label class="chip"><input type="checkbox" value="en2vi" checked><span>Từ → chọn nghĩa</span></label>
+          <label class="chip"><input type="checkbox" value="blank" checked><span>Điền vào câu</span></label>
+          <label class="chip"><input type="checkbox" value="listen"><span>Nghe và gõ</span></label>
+        </div>
+        <p class="opt-label">Số câu</p>
+        <div class="chips" id="quizCount">
+          <label class="chip"><input type="radio" name="qcount" value="10" checked><span>10 câu</span></label>
+          <label class="chip"><input type="radio" name="qcount" value="20"><span>20 câu</span></label>
+          <label class="chip"><input type="radio" name="qcount" value="0"><span>Mỗi từ một câu</span></label>
+        </div>
+        <button class="pill" id="quizStart">Bắt đầu quiz</button>
+        <p class="status" id="quizMsg" role="status"></p>
+      </div>
+      <div id="quizRun" hidden>
+        <div class="qhead"><span id="qProgress"></span><span id="qScore"></span></div>
+        <div class="steam"><i id="qBar"></i></div>
+        <div class="qstage" id="qStage"></div>
+      </div>
+      <div id="quizEnd" hidden>
+        <div class="qresult"><span class="big" id="qFinal"></span><span id="qFinalText"></span></div>
+        <div id="qWrong" class="qwrong"></div>
+        <div class="ctrl"><button class="pill" id="quizAgain">Làm quiz mới</button><button class="pill ghost" id="quizReview">Ôn thẻ các từ sai</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="shelf">
+    <div class="num">4</div>
+    <div>
+      <p class="eyebrow">Kệ của bạn</p>
+      <h2>Your shelf</h2>
+      <div id="decks" class="decks"></div>
+    </div>
+  </section>
+
+  <footer><span>Wordbrew · lưu trong trình duyệt này</span><span>Từ điển: dictionaryapi.dev · Câu ví dụ: Tatoeba · Dịch: MyMemory</span></footer>
+</div>
+
+<dialog id="editDlg">
+  <form method="dialog" id="editForm">
+    <h3 id="editTitle">Sửa thẻ</h3>
+    <label>Nghĩa tiếng Việt<input name="vi" class="field"></label>
+    <label>Định nghĩa tiếng Anh<textarea name="def" rows="2" class="field"></textarea></label>
+    <label>Câu ví dụ<textarea name="ex" rows="2" class="field"></textarea></label>
+    <label>Dịch câu ví dụ<textarea name="exVi" rows="2" class="field"></textarea></label>
+    <div class="dlg-actions"><button type="button" class="pill ghost" id="editCancel">Huỷ</button><button class="pill" value="save">Lưu</button></div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>

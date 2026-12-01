@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flashcard mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Caveat:wght@500;700&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f1e7; --desk:#efe6d4; --ink:#2b2a33; --ink-soft:#6b6672;
+  --card:#fffdf7; --rule:#cfe0f3; --margin:#f0a5a0;
+  --accent:#ff6b4a; --accent-ink:#b8381c;
+  --good:#2f9e6b; --bad:#e0533d; --marker:#ffe066;
+  --shadow:0 1px 0 #e6dccb, 0 10px 30px -12px rgba(60,40,10,.28);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;
+  background-image:radial-gradient(rgba(120,90,40,.07) 1px,transparent 1px);background-size:18px 18px}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 16px 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.logo{font-family:"Fraunces",serif;font-weight:700;font-size:26px;letter-spacing:-.5px}
+.logo span{font-family:"Caveat",cursive;color:var(--accent);font-size:30px;margin-left:4px}
+.pill{font-size:13px;padding:6px 12px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.label{font-family:"Caveat",cursive;font-size:22px;color:var(--accent-ink);margin:0 0 8px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:1fr}}
+
+.panel{background:var(--card);border-radius:18px;padding:20px;box-shadow:var(--shadow);position:relative}
+.panel::before{content:"";position:absolute;top:-10px;left:50%;width:90px;height:22px;transform:translateX(-50%) rotate(-2deg);
+  background:rgba(255,214,102,.75);border-radius:3px}
+textarea{width:100%;min-height:170px;resize:vertical;border:0;outline:0;font:500 16px/32px "Be Vietnam Pro",sans-serif;color:var(--ink);
+  padding:0 8px 0 44px;border-radius:8px;
+  background:linear-gradient(90deg,transparent 34px,var(--margin) 34px,var(--margin) 36px,transparent 36px),
+  repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-color:#fffef9}
+.hint{font-size:13px;color:var(--ink-soft);margin:10px 0 14px}
+.btn{border:0;cursor:pointer;font:600 15px "Be Vietnam Pro",sans-serif;padding:12px 18px;border-radius:12px;transition:transform .15s,box-shadow .15s}
+.btn:active{transform:translateY(2px)}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 4px 0 var(--accent-ink)}
+.btn-primary:active{box-shadow:0 1px 0 var(--accent-ink)}
+.btn-ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px #d9cfbd}
+.progress{height:8px;border-radius:99px;background:#efe7d8;overflow:hidden;margin-top:14px}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.status{font-family:"Caveat",cursive;font-size:20px;color:var(--ink-soft);margin-top:6px;min-height:26px}
+
+.dealt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:18px}
+.mini{background:var(--card);border-radius:12px;padding:12px;box-shadow:var(--shadow);min-height:78px;
+  animation:deal .6s cubic-bezier(.2,1.3,.4,1) both;transform-origin:50% 120%}
+.mini b{font-family:"Fraunces",serif;font-size:18px;display:block}
+.mini small{color:var(--ink-soft);font-size:12px}
+.mini.loading b,.mini.loading small{color:transparent;border-radius:6px;
+  background:linear-gradient(90deg,#efe7d8 0,#faf5ea 50%,#efe7d8 100%);background-size:200% 100%;animation:shimmer 1.1s linear infinite}
+.mini.loading small{display:block;margin-top:8px;height:12px;width:70%}
+@keyframes deal{from{opacity:0;transform:translate(-120px,-60px) rotate(-18deg) scale(.7)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+
+.stage{display:flex;flex-direction:column;align-items:center}
+.deck{position:relative;width:min(100%,400px);aspect-ratio:3/4;perspective:1400px;margin-top:6px}
+.card{position:absolute;inset:0;cursor:grab;touch-action:none;transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.card.behind-1{transform:translateY(14px) scale(.95) rotate(2deg)}
+.card.behind-2{transform:translateY(28px) scale(.9) rotate(-2deg)}
+.card.dragging{transition:none;cursor:grabbing}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,1.4,.4,1)}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;background:var(--card);
+  box-shadow:var(--shadow);padding:26px 24px;display:flex;flex-direction:column;overflow:hidden}
+.front{align-items:center;justify-content:center;text-align:center;
+  background:linear-gradient(90deg,transparent 30px,var(--margin) 30px,var(--margin) 32px,transparent 32px),
+  repeating-linear-gradient(transparent 0 35px,var(--rule) 35px 36px) 0 60px/100% calc(100% - 60px) no-repeat,var(--card)}
+.back{transform:rotateY(180deg)}
+.pos{font-family:"Caveat",cursive;font-size:22px;color:var(--accent-ink)}
+.word{font-family:"Fraunces",serif;font-weight:700;font-size:clamp(34px,8vw,48px);letter-spacing:-1px;margin:6px 0}
+.ipa{color:var(--ink-soft);font-size:16px}
+.speak{margin-top:18px;width:52px;height:52px;border-radius:50%;border:0;background:#fff1ec;color:var(--accent-ink);font-size:22px;cursor:pointer;transition:transform .2s}
+.speak:hover{transform:scale(1.08)}
+.speak.playing{animation:pulse 1s ease-out}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,74,.5)}100%{box-shadow:0 0 0 22px rgba(255,107,74,0)}}
+.tap{position:absolute;bottom:16px;font-family:"Caveat",cursive;font-size:19px;color:#b4ab9c}
+.meaning{font-family:"Fraunces",serif;font-size:28px;font-weight:700;margin:2px 0 4px}
+.def{color:var(--ink-soft);font-size:14px;line-height:1.5;margin:0 0 16px}
+.ex{background:#fffaf0;border-radius:14px;padding:14px 16px;border-left:4px solid var(--accent);font-size:16px;line-height:1.55}
+.ex .vi{display:block;color:var(--ink-soft);font-size:14px;margin-top:6px;font-style:italic}
+mark{background:linear-gradient(transparent 55%,var(--marker) 55%) no-repeat 0 0/0% 100%;color:inherit;padding:0 2px;font-weight:600}
+.card.flipped mark{animation:marker .6s .55s ease-out forwards}
+@keyframes marker{to{background-size:100% 100%}}
+.stamp{position:absolute;top:28px;padding:6px 14px;border:3px solid;border-radius:10px;font:700 22px "Be Vietnam Pro",sans-serif;
+  letter-spacing:1px;opacity:0;pointer-events:none;z-index:5}
+.stamp.good{left:22px;color:var(--good);transform:rotate(-14deg)}
+.stamp.bad{right:22px;color:var(--bad);transform:rotate(14deg)}
+.fly-right{transform:translate(140%,-10%) rotate(28deg)!important;opacity:0}
+.fly-left{transform:translate(-140%,-10%) rotate(-28deg)!important;opacity:0}
+
+.controls{display:flex;gap:12px;margin-top:44px;flex-wrap:wrap;justify-content:center}
+.btn-bad{background:#fff;color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad)}
+.btn-good{background:var(--good);color:#fff;box-shadow:0 4px 0 #1f7a50}
+.counter{display:flex;gap:18px;margin-top:18px;font-size:14px;color:var(--ink-soft)}
+.counter b{color:var(--ink)}
+.keys{font-size:12px;color:#a39a8a;margin-top:10px}
+kbd{background:#fff;border-radius:5px;padding:1px 6px;box-shadow:0 1px 0 #d9cfbd;font-family:inherit}
+
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  border-radius:22px;background:var(--card);box-shadow:var(--shadow);opacity:0;transform:scale(.9);transition:.5s cubic-bezier(.3,1.4,.4,1);pointer-events:none}
+.done.show{opacity:1;transform:none;pointer-events:auto}
+.done h3{font-family:"Fraunces",serif;font-size:30px;margin:8px 0}
+.confetti{position:fixed;width:9px;height:14px;top:-20px;z-index:50;animation:fall 1.6s cubic-bezier(.3,.6,.5,1) forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+
+.notes{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.note{background:#fffdf3;padding:14px 16px;border-radius:4px;box-shadow:var(--shadow);font-size:14px;line-height:1.5;transform:rotate(-.6deg)}
+.note:nth-child(2n){transform:rotate(.8deg);background:#f3fbff}
+.note h4{font-family:"Caveat",cursive;font-size:22px;margin:0 0 4px;color:var(--accent-ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Wordpile<span>flashcards</span></div>
+    <div class="pill">Bản mockup — dữ liệu mẫu</div>
+  </header>
+
+  <div class="grid">
+    <section>
+      <p class="label">1. Dán list từ vựng</p>
+      <div class="panel">
+        <textarea id="list">resilient
+break down
+take off - cất cánh
+eloquent
+procrastinate</textarea>
+        <p class="hint">Mỗi dòng 1 từ, hoặc cách nhau bằng dấu phẩy. Muốn tự ghi nghĩa: <b>từ - nghĩa</b></p>
+        <button class="btn btn-primary" id="gen">Tạo flashcard</button>
+        <div class="progress"><i id="bar"></i></div>
+        <div class="status" id="status"></div>
+        <div class="dealt" id="dealt"></div>
+      </div>
+    </section>
+
+    <section class="stage">
+      <p class="label">2. Học — chạm để lật, kéo để chấm</p>
+      <div class="deck" id="deck">
+        <div class="done" id="done">
+          <div style="font-size:44px">🎉</div>
+          <h3>Xong bộ thẻ!</h3>
+          <p style="color:var(--ink-soft);margin:0 0 16px" id="doneText"></p>
+          <button class="btn btn-primary" id="again">Ôn lại từ chưa thuộc</button>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-bad" id="noBtn">← Chưa thuộc</button>
+        <button class="btn btn-ghost" id="flipBtn">Lật thẻ</button>
+        <button class="btn btn-good" id="yesBtn">Đã thuộc →</button>
+      </div>
+      <div class="counter"><span>Còn lại <b id="left">0</b></span><span>Đã thuộc <b id="known">0</b></span><span>Chưa thuộc <b id="unknown">0</b></span></div>
+      <div class="keys"><kbd>Space</kbd> lật · <kbd>→</kbd> đã thuộc · <kbd>←</kbd> chưa thuộc · <kbd>S</kbd> phát âm</div>
+    </section>
+  </div>
+
+  <div class="notes">
+    <div class="note"><h4>Deal-in</h4>Bấm "Tạo flashcard": thẻ bay ra từ góc như chia bài, từng thẻ có hiệu ứng shimmer trong lúc đang lấy nghĩa + câu ví dụ.</div>
+    <div class="note"><h4>Flip 3D</h4>Lật thẻ có độ nảy nhẹ. Mặt trước là giấy kẻ dòng; mặt sau tô highlight vàng lên từ trong câu ví dụ.</div>
+    <div class="note"><h4>Swipe & stamp</h4>Kéo phải hiện con dấu "THUỘC", kéo trái "HỌC LẠI". Thẻ bay ra, thẻ phía sau nhô lên.</div>
+    <div class="note"><h4>Kết thúc</h4>Hết bộ thẻ có confetti và nút ôn lại riêng các từ chưa thuộc.</div>
+  </div>
+</div>
+
+<script>
+const SAMPLE={
+  "resilient":{pos:"adjective",ipa:"/rɪˈzɪl.jənt/",vi:"kiên cường, mau phục hồi",def:"Able to recover quickly after something difficult or damaging happens.",ex:"Children are often surprisingly resilient after a big move.",exVi:"Trẻ em thường kiên cường đến bất ngờ sau một lần chuyển nhà lớn."},
+  "break down":{pos:"phrasal verb",ipa:"/breɪk daʊn/",vi:"hỏng hóc; suy sụp",def:"(of a machine) to stop working; (of a person) to lose control of emotions.",ex:"Our car broke down on the way to the airport.",exVi:"Xe của chúng tôi bị hỏng trên đường ra sân bay.",hl:"broke down"},
+  "take off":{pos:"phrasal verb",ipa:"/teɪk ɒf/",vi:"cất cánh",def:"(of an aircraft) to leave the ground and begin to fly.",ex:"The plane will take off in twenty minutes.",exVi:"Máy bay sẽ cất cánh sau hai mươi phút nữa."},
+  "eloquent":{pos:"adjective",ipa:"/ˈel.ə.kwənt/",vi:"có tài hùng biện",def:"Fluent or persuasive in speaking or writing.",ex:"She gave an eloquent speech about climate change.",exVi:"Cô ấy đã có một bài phát biểu hùng hồn về biến đổi khí hậu."},
+  "procrastinate":{pos:"verb",ipa:"/prəˈkræs.tɪ.neɪt/",vi:"trì hoãn, chần chừ",def:"To delay doing something that you should do.",ex:"I always procrastinate when I have a big report to write.",exVi:"Tôi luôn trì hoãn mỗi khi phải viết một báo cáo lớn."}
+};
+const $=id=>document.getElementById(id);
+let queue=[],known=0,unknownList=[];
+
+function parse(text){
+  const seen=new Set();
+  return text.split(/[\n,]/).map(s=>s.trim()).filter(Boolean).map(s=>{
+    const m=s.split(/\s+[-:]\s+/);return{word:m[0].toLowerCase(),own:m[1]};
+  }).filter(x=>!seen.has(x.word)&&seen.add(x.word));
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function highlight(sentence,word){
+  const safe=esc(sentence);const re=new RegExp("\\b("+word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i");
+  return safe.replace(re,"<mark>$1</mark>");
+}
+function speak(text,btn){
+  if(btn){btn.classList.remove("playing");void btn.offsetWidth;btn.classList.add("playing")}
+  try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+}
+
+$("gen").onclick=async()=>{
+  const items=parse($("list").value);
+  const dealt=$("dealt");dealt.innerHTML="";$("bar").style.width="0";
+  const minis=items.map((it,i)=>{
+    const d=document.createElement("div");d.className="mini loading";d.style.animationDelay=(i*90)+"ms";
+    d.innerHTML="<b>"+esc(it.word)+"</b><small>…</small>";dealt.appendChild(d);return d;
+  });
+  const cards=[];
+  for(let i=0;i<items.length;i++){
+    $("status").textContent="Đang tạo "+(i+1)+"/"+items.length+"…";
+    await new Promise(r=>setTimeout(r,450+Math.random()*350));
+    const s=SAMPLE[items[i].word]||{pos:"",ipa:"",vi:"(chưa có nghĩa)",def:"",ex:"",exVi:""};
+    const c={word:items[i].word,...s,vi:items[i].own||s.vi};cards.push(c);
+    minis[i].classList.remove("loading");minis[i].querySelector("small").textContent=c.vi;
+    $("bar").style.width=((i+1)/items.length*100)+"%";
+  }
+  $("status").textContent="Xong! "+cards.length+" thẻ đã sẵn sàng ✍️";
+  startDeck(cards);
+};
+
+function cardEl(c){
+  const el=document.createElement("div");el.className="card";
+  el.innerHTML=`<div class="stamp good">THUỘC</div><div class="stamp bad">HỌC LẠI</div>
+  <div class="inner">
+    <div class="face front"><div class="pos">${esc(c.pos)}</div><div class="word">${esc(c.word)}</div><div class="ipa">${esc(c.ipa)}</div>
+      <button class="speak" aria-label="Phát âm">🔊</button><div class="tap">chạm để lật</div></div>
+    <div class="face back"><div class="pos">${esc(c.word)} · ${esc(c.pos)}</div><div class="meaning">${esc(c.vi)}</div>
+      <p class="def">${esc(c.def)}</p>
+      ${c.ex?`<div class="ex">${highlight(c.ex,c.hl||c.word)}<span class="vi">${esc(c.exVi)}</span></div>`:""}
+      <button class="speak" aria-label="Đọc câu ví dụ" style="align-self:flex-start">🔊</button></div>
+  </div>`;
+  const [s1,s2]=el.querySelectorAll(".speak");
+  s1.onclick=e=>{e.stopPropagation();speak(c.word,s1)};
+  s2.onclick=e=>{e.stopPropagation();speak(c.ex||c.word,s2)};
+  attachDrag(el);
+  return el;
+}
+
+function startDeck(cards){
+  queue=cards.slice();known=0;unknownList=[];
+  $("deck").querySelectorAll(".card").forEach(n=>n.remove());$("done").classList.remove("show");
+  render();
+}
+function render(){
+  const deck=$("deck");const els=[...deck.querySelectorAll(".card:not(.gone)")];
+  els.forEach(e=>e.remove());
+  queue.slice(0,3).reverse().forEach((c,ri,arr)=>{
+    const idx=arr.length-1-ri;const el=cardEl(c);
+    if(idx>0)el.classList.add("behind-"+idx);
+    if(idx===0)el.dataset.top="1";
+    deck.appendChild(el);
+  });
+  $("left").textContent=queue.length;$("known").textContent=known;$("unknown").textContent=unknownList.length;
+  if(!queue.length&&(known||unknownList.length))finish();
+}
+function topCard(){return $("deck").querySelector('.card[data-top="1"]')}
+function flip(){const t=topCard();if(t)t.classList.toggle("flipped")}
+function decide(ok){
+  const t=topCard();if(!t)return;t.dataset.top="";t.classList.add("gone",ok?"fly-right":"fly-left");
+  const s=t.querySelector(ok?".stamp.good":".stamp.bad");s.style.opacity=1;
+  const c=queue.shift();ok?known++:unknownList.push(c);
+  setTimeout(()=>{t.remove();render()},380);
+  $("deck").querySelectorAll(".card:not(.gone)").forEach(e=>{
+    if(e.classList.contains("behind-1")){e.classList.remove("behind-1")}
+    else if(e.classList.contains("behind-2")){e.classList.replace("behind-2","behind-1")}
+  });
+}
+function attachDrag(el){
+  let sx=0,dx=0,down=false,moved=false;
+  el.addEventListener("pointerdown",e=>{if(!el.dataset.top||e.target.closest(".speak"))return;down=true;moved=false;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;if(Math.abs(dx)>6){moved=true;el.classList.add("dragging")}
+    el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    el.querySelector(".stamp.good").style.opacity=Math.max(0,Math.min(1,dx/110));
+    el.querySelector(".stamp.bad").style.opacity=Math.max(0,Math.min(1,-dx/110));});
+  el.addEventListener("pointerup",()=>{if(!down)return;down=false;el.classList.remove("dragging");
+    if(!moved){flip();return}
+    if(Math.abs(dx)>110){el.style.transform="";decide(dx>0)}
+    else{el.style.transform="";el.querySelectorAll(".stamp").forEach(s=>s.style.opacity=0)}});
+}
+function finish(){
+  $("doneText").textContent=`Thuộc ${known} từ · còn ${unknownList.length} từ cần ôn`;
+  $("again").style.display=unknownList.length?"":"none";
+  $("done").classList.add("show");
+  const colors=["#ff6b4a","#ffd166","#2f9e6b","#7aa7ff","#f49ac1"];
+  for(let i=0;i<60;i++){const p=document.createElement("i");p.className="confetti";
+    p.style.left=Math.random()*100+"vw";p.style.background=colors[i%5];p.style.animationDelay=Math.random()*.5+"s";
+    document.body.appendChild(p);setTimeout(()=>p.remove(),2300)}
+}
+$("again").onclick=()=>startDeck(unknownList);
+$("flipBtn").onclick=flip;$("yesBtn").onclick=()=>decide(true);$("noBtn").onclick=()=>decide(false);
+document.addEventListener("keydown",e=>{
+  if(e.target.tagName==="TEXTAREA")return;
+  if(e.code==="Space"){e.preventDefault();flip()}
+  if(e.key==="ArrowRight")decide(true);
+  if(e.key==="ArrowLeft")decide(false);
+  if(e.key.toLowerCase()==="s"){const t=topCard();if(t)speak(queue[0].word,t.querySelector(".speak"))}
+});
+$("gen").click();
+</script>
+</body>
+</html>

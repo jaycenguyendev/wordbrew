@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordbrew mockup v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f2ece3; --paper:#fbf7f0; --foam:#fffdf9; --latte:#d9bfa0; --caramel:#a87650;
+  --espresso:#2a1c15; --mocha:#6e5647; --line:#e2d6c6;
+  --good:#5b7a4a; --bad:#a4452f;
+  --serif:"Playfair Display",Georgia,serif; --sans:"Be Vietnam Pro",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--espresso);font-family:var(--sans)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;gap:16px}
+.logo{font-family:var(--serif);font-style:italic;font-size:20px;line-height:.9}
+.logo small{display:block;font-style:normal;font-family:var(--sans);font-size:9px;letter-spacing:3px;margin-top:4px}
+.links{display:flex;gap:28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mocha)}
+.links a{color:inherit;text-decoration:none}
+@media(max-width:700px){.links{display:none}}
+.pill{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;background:var(--espresso);color:var(--foam);border-radius:999px;
+  padding:12px 22px;font:600 11px var(--sans);letter-spacing:2px;text-transform:uppercase;transition:transform .2s,background .2s}
+.pill:hover{background:#3d2b21}.pill:active{transform:scale(.97)}
+.pill.ghost{background:transparent;color:var(--espresso);box-shadow:inset 0 0 0 1px var(--espresso)}
+.pill.ghost:hover{background:var(--espresso);color:var(--foam)}
+.pill.sm{padding:9px 16px}
+
+.hero{display:grid;grid-template-columns:1.05fr 1fr;min-height:620px;border-radius:4px;overflow:hidden;background:var(--paper)}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.latte{position:relative;min-height:460px;overflow:hidden;
+  background:radial-gradient(120% 90% at 20% 10%,#e8d3b8 0,transparent 55%),radial-gradient(90% 80% at 90% 100%,#b8875f 0,transparent 60%),
+  conic-gradient(from 200deg at 60% 55%,#c89b72,#e9d5bb,#b07f57,#dcc0a0,#c89b72)}
+.latte::after{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 35% 70%,rgba(255,255,255,.07) 0 14px,transparent 14px 34px)}
+.cup{position:absolute;width:62%;aspect-ratio:1;left:24%;top:30%;border-radius:50%;background:#efe6da;
+  box-shadow:0 40px 60px -20px rgba(60,30,10,.55),inset 0 -8px 20px rgba(0,0,0,.08);z-index:1}
+.cup::before{content:"";position:absolute;inset:9%;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#f3e2cb 0 18%,#c99766 34%,#8b5a37 62%,#6e4429 100%)}
+.cup svg{position:absolute;inset:16%;width:68%;height:68%}
+.float{position:absolute;z-index:2;animation:bob 6s ease-in-out infinite}
+.float:nth-child(odd){animation-duration:7s;animation-delay:-2s}
+@keyframes bob{50%{translate:0 -12px}}
+.hero-copy{padding:56px 48px;display:flex;flex-direction:column;justify-content:center;position:relative}
+@media(max-width:860px){.hero-copy{padding:36px 20px}}
+.eyebrow{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--mocha);margin:0 0 18px}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(48px,7.4vw,96px);line-height:.92;letter-spacing:-2px;margin:0 0 24px;text-transform:uppercase}
+.lead{max-width:360px;color:var(--mocha);font-size:14px;line-height:1.7;margin:0 0 28px}
+.dots{position:absolute;bottom:26px;left:48px;display:flex;gap:6px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--line)}.dots i:first-child{background:var(--espresso);width:18px;border-radius:9px}
+
+section.block{display:grid;grid-template-columns:120px minmax(0,1fr);gap:24px;padding:90px 0 40px;border-bottom:1px solid var(--line)}
+@media(max-width:700px){section.block{grid-template-columns:1fr;padding-top:60px}}
+.num{font-family:var(--serif);font-size:84px;line-height:.8;font-weight:500}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(36px,5vw,58px);line-height:.95;letter-spacing:-1px;text-transform:uppercase;margin:0 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+textarea{width:100%;min-height:200px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:18px;resize:vertical;
+  font:400 15px/1.9 var(--sans);color:var(--espresso);outline:0}
+textarea:focus{border-color:var(--caramel)}
+.hint{font-size:13px;color:var(--mocha);margin:12px 0 20px}
+.hint b{font-weight:600;color:var(--espresso)}
+.menu{background:var(--paper);border-radius:6px;padding:26px 28px;min-height:260px}
+.menu h3{font-family:var(--serif);font-style:italic;font-weight:500;font-size:22px;margin:0 0 4px}
+.menu .sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mocha);margin-bottom:18px}
+.row{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);animation:pour .6s cubic-bezier(.2,.8,.2,1) both}
+.row .n{font-size:11px;color:var(--mocha);width:20px}
+.row .w{font-family:var(--serif);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.row .lead2{flex:1;border-bottom:1px dotted #cdbba6;transform:translateY(-4px)}
+.row .m{font-size:13px;color:var(--mocha);text-align:right}
+.row.loading .m{width:90px;height:12px;border-radius:6px;background:linear-gradient(90deg,#efe5d8,#faf4ea,#efe5d8);background-size:200% 100%;animation:shimmer 1s linear infinite}
+@keyframes pour{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes shimmer{to{background-position:-200% 0}}
+.status{font-size:12px;letter-spacing:1px;color:var(--mocha);margin-top:14px;min-height:18px}
+.steam{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:12px}
+.steam i{display:block;height:100%;width:0;background:var(--caramel);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+
+.study{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:50px;align-items:center}
+@media(max-width:860px){.study{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;width:100%;max-width:340px;aspect-ratio:3/4;perspective:1300px;justify-self:center}
+.counter{display:flex;gap:26px;margin:22px 0 26px}
+.counter div{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--mocha)}
+.counter b{display:block;font-family:var(--serif);font-size:38px;font-weight:500;color:var(--espresso);letter-spacing:0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.keys{font-size:12px;color:var(--mocha);margin-top:16px}
+kbd{font-family:inherit;border:1px solid var(--line);border-radius:4px;padding:0 6px;background:var(--paper)}
+
+.card{position:absolute;inset:0;transform-style:preserve-3d;cursor:grab;touch-action:none}
+.card .shadow{position:absolute;left:8%;right:8%;bottom:-6%;height:14%;border-radius:50%;background:rgba(60,30,10,.35);filter:blur(18px);transform:translateZ(-1px);transition:transform .9s,opacity .9s}
+.card.flipping .shadow{transform:translateZ(-1px) scale(.8);opacity:.6}
+.card.flipping{animation:lift 1.35s cubic-bezier(.3,.7,.2,1)}
+@keyframes lift{0%{transform:none}30%{transform:translateZ(70px) rotateX(10deg) rotateZ(-3deg)}65%{transform:translateZ(20px) rotateY(-10deg) rotateX(4deg)}100%{transform:none}}
+.slice{position:absolute;left:0;right:0;transform-style:preserve-3d;visibility:hidden}
+.card.flipping .slice{visibility:visible}
+.slice .face.front{transform:scaleY(1.08)}
+.slice .face.back{transform:rotateY(180deg) scaleY(1.08)}
+.solid{position:absolute;inset:0}
+.solid .content{top:0;height:100%}
+.solid .back-solid{display:none}
+.card.flipped .solid .front-solid{display:none}
+.card.flipped .solid .back-solid{display:block}
+.card.flipping .solid{visibility:hidden}
+.mini .foot span{display:none}
+.sflip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.5,0,.15,1)}
+.card.flipped .sflip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.back{transform:rotateY(180deg)}
+.content{position:absolute;left:0;right:0;border-radius:12px;background:var(--foam);border:1px solid var(--line)}
+.f-in{position:absolute;inset:0;padding:22px 22px 20px;display:flex;flex-direction:column}
+.tagtop{display:flex;justify-content:space-between;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:var(--mocha)}
+.tagword{font-family:var(--serif);font-weight:600;text-transform:uppercase;font-size:clamp(30px,8vw,40px);line-height:1;letter-spacing:-.5px;margin:18px 0 6px;word-break:break-word}
+.ipa{font-size:14px;color:var(--mocha)}
+.ridge{margin-top:auto;height:38%;position:relative}
+.ridge svg{position:absolute;inset:0;width:100%;height:100%}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--mocha)}
+.speak{width:38px;height:38px;border-radius:50%;border:1px solid var(--espresso);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--espresso);transition:background .2s,color .2s}
+.speak:hover{background:var(--espresso);color:var(--foam)}
+.speak svg{width:16px;height:16px}
+.mean{font-family:var(--serif);font-size:28px;line-height:1.15;font-weight:600;margin:14px 0 10px}
+.def{font-size:12.5px;line-height:1.55;color:var(--mocha);margin:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.ex{font-family:var(--serif);font-style:italic;font-size:17px;line-height:1.45;margin:14px 0 0}
+.ex .vi{display:block;font-family:var(--sans);font-style:normal;font-size:12.5px;color:var(--mocha);margin-top:6px}
+mark{background:linear-gradient(var(--latte),var(--latte)) no-repeat 0 92%/0% 35%;color:inherit;font-style:normal;font-weight:700}
+.card.flipped mark{animation:hl .6s .9s ease-out forwards}
+@keyframes hl{to{background-size:100% 35%}}
+.stamp{position:absolute;left:50%;top:42%;z-index:30;transform:translate(-50%,-50%) translateZ(40px) rotate(-10deg) scale(1.5);opacity:0;pointer-events:none;
+  border:2px solid;padding:8px 18px;font:600 22px var(--serif);text-transform:uppercase;letter-spacing:2px;background:rgba(255,253,249,.85);border-radius:4px}
+.stamp.good{color:var(--good)}.stamp.bad{color:var(--bad)}
+.stamp.on{animation:stamp .35s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes stamp{to{opacity:1;transform:translate(-50%,-50%) translateZ(40px) rotate(-10deg) scale(1)}}
+
+.mini{width:150px;height:190px;position:relative;perspective:900px}
+.mini .card{cursor:pointer}
+.mini .f-in{padding:14px}
+.mini .tagword{font-size:20px;margin:10px 0 4px}
+.mini .mean{font-size:17px;margin:8px 0}
+.mini .ipa{font-size:11px}
+
+.done{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:translateY(20px);transition:.6s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.done.show{opacity:1;transform:none;pointer-events:auto}
+.done h3{font-family:var(--serif);font-size:40px;text-transform:uppercase;margin:0 0 8px;line-height:1}
+.done p{color:var(--mocha);margin:0 0 18px;font-size:14px}
+footer{padding:40px 0 60px;font-size:12px;color:var(--mocha);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <div class="logo">Wordbrew<small>FLASHCARDS</small></div>
+    <div class="links"><a href="#brew">Pha thẻ</a><a href="#taste">Học</a><a href="#">Bộ thẻ của tôi</a></div>
+    <a class="pill sm" href="#brew">Bắt đầu</a>
+  </nav>
+
+  <div class="hero">
+    <div class="latte" id="latte">
+      <div class="cup"><svg viewBox="0 0 100 100" fill="none" stroke="#fbf3e6" stroke-linecap="round">
+        <path d="M50 22 C44 40 44 60 50 82" stroke-width="2.4"/>
+        <path d="M36 34 Q50 26 64 34" stroke-width="5"/><path d="M33 44 Q50 34 67 44" stroke-width="5.5"/>
+        <path d="M32 54 Q50 43 68 54" stroke-width="6"/><path d="M34 64 Q50 53 66 64" stroke-width="5.5"/>
+        <path d="M39 73 Q50 65 61 73" stroke-width="4.5"/><circle cx="50" cy="28" r="5" fill="#fbf3e6" stroke="none"/></svg></div>
+    </div>
+    <div class="hero-copy">
+      <p class="eyebrow">English, freshly brewed</p>
+      <h1>Brew your vocabulary</h1>
+      <p class="lead">Dán một list từ vựng, Wordbrew pha thành bộ flashcard có phiên âm, nghĩa tiếng Việt và câu ví dụ. Rê chuột lên thẻ để lật thử.</p>
+      <div><a class="pill" href="#brew">Pha bộ thẻ đầu tiên</a></div>
+      <div class="dots"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <section class="block" id="brew">
+    <div class="num">1</div>
+    <div class="two">
+      <div>
+        <p class="eyebrow">Bước một</p>
+        <h2>Paste your list</h2>
+        <textarea id="list">resilient
+break down
+take off - cất cánh
+eloquent
+procrastinate
+journey</textarea>
+        <p class="hint">Mỗi dòng 1 từ, hoặc cách nhau bằng dấu phẩy. Muốn tự ghi nghĩa: <b>từ - nghĩa</b></p>
+        <button class="pill" id="gen">Pha flashcard</button>
+        <div class="steam"><i id="bar"></i></div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="menu">
+        <h3>Today's menu</h3>
+        <div class="sub" id="menuSub">Chưa có từ nào</div>
+        <div id="rows"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="taste">
+    <div class="num">2</div>
+    <div class="study">
+      <div>
+        <p class="eyebrow">Bước hai</p>
+        <h2>Taste every word</h2>
+        <p class="lead" style="color:var(--mocha);font-size:14px;line-height:1.7;max-width:380px">Chạm để lật thẻ. Kéo sang phải nếu đã thuộc, sang trái để học lại.</p>
+        <div class="counter"><div>Còn lại<b id="left">0</b></div><div>Đã thuộc<b id="known">0</b></div><div>Học lại<b id="unknown">0</b></div></div>
+        <div class="ctrl">
+          <button class="pill ghost" id="noBtn">← Học lại</button>
+          <button class="pill ghost" id="flipBtn">Lật thẻ</button>
+          <button class="pill" id="yesBtn">Đã thuộc →</button>
+        </div>
+        <div class="keys"><kbd>Space</kbd> lật · <kbd>→</kbd> đã thuộc · <kbd>←</kbd> học lại · <kbd>S</kbd> phát âm</div>
+      </div>
+      <div class="stage" id="stage">
+        <div class="done" id="done"><h3>Cạn tách</h3><p id="doneText"></p><button class="pill" id="again">Ôn lại từ chưa thuộc</button></div>
+      </div>
+    </div>
+  </section>
+  <footer><span>Wordbrew · mockup v3, dữ liệu mẫu</span><span>Nghĩa và câu ví dụ thật sẽ lấy từ từ điển khi code</span></footer>
+</div>
+
+<script>
+const SAMPLE={
+  "resilient":{pos:"adjective",ipa:"/rɪˈzɪl.jənt/",vi:"kiên cường, mau phục hồi",def:"Able to recover quickly after something difficult happens.",ex:"Children are often surprisingly resilient after a big move.",exVi:"Trẻ em thường kiên cường đến bất ngờ sau một lần chuyển nhà lớn."},
+  "break down":{pos:"phrasal verb",ipa:"/breɪk daʊn/",vi:"hỏng hóc; suy sụp",def:"(of a machine) to stop working.",ex:"Our car broke down on the way to the airport.",exVi:"Xe của chúng tôi bị hỏng trên đường ra sân bay.",hl:"broke down"},
+  "take off":{pos:"phrasal verb",ipa:"/teɪk ɒf/",vi:"cất cánh",def:"(of an aircraft) to leave the ground and begin to fly.",ex:"The plane will take off in twenty minutes.",exVi:"Máy bay sẽ cất cánh sau hai mươi phút nữa."},
+  "eloquent":{pos:"adjective",ipa:"/ˈel.ə.kwənt/",vi:"có tài hùng biện",def:"Fluent or persuasive in speaking or writing.",ex:"She gave an eloquent speech about climate change.",exVi:"Cô ấy đã có một bài phát biểu hùng hồn về biến đổi khí hậu."},
+  "procrastinate":{pos:"verb",ipa:"/prəˈkræs.tɪ.neɪt/",vi:"trì hoãn, chần chừ",def:"To delay doing something that you should do.",ex:"I always procrastinate when I have a big report to write.",exVi:"Tôi luôn trì hoãn mỗi khi phải viết một báo cáo lớn."},
+  "journey":{pos:"noun",ipa:"/ˈdʒɜː.ni/",vi:"chuyến đi, hành trình",def:"An act of travelling from one place to another.",ex:"The journey from Hanoi to Hue takes about twelve hours by train.",exVi:"Chuyến đi từ Hà Nội đến Huế mất khoảng mười hai tiếng bằng tàu."}
+};
+const SLICES=28;const STAGGER=18;
+const SPEAKER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+const $=id=>document.getElementById(id);
+let queue=[],known=0,unknownList=[],busy=false,total=0;
+
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function highlight(s,w){const re=new RegExp("\\b("+w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")\\b","i");return esc(s).replace(re,"<mark>$1</mark>")}
+function parse(text){const seen=new Set();return text.split(/[\n,]/).map(s=>s.trim()).filter(Boolean)
+  .map(s=>{const m=s.split(/\s+[-:]\s+/);return{word:m[0].toLowerCase(),own:m[1]}}).filter(x=>!seen.has(x.word)&&seen.add(x.word))}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function ridge(seed){const h=[.55,.35,.6,.3,.5,.4][seed%6];
+  return `<svg viewBox="0 0 200 80" preserveAspectRatio="none"><path d="M0 80 L0 ${50*h+20} C30 ${30*h+10} 50 ${60*h} 80 ${40*h+8} S130 ${10+20*h} 160 ${34*h+14} S190 ${20} 200 ${30*h+16} L200 80Z" fill="#ecdcc7"/>
+  <path d="M0 80 L0 ${62} C40 ${48} 70 ${66} 110 ${52} S170 ${60} 200 ${48} L200 80Z" fill="#d9bfa0"/><path d="M0 80 L0 70 C50 62 90 76 140 66 S190 70 200 66 L200 80Z" fill="#c4a07c"/></svg>`}
+
+function faces(c,n){
+  const front=`<div class="f-in"><div class="tagtop"><span>${esc(c.pos)}</span><span>Nº ${String(n).padStart(2,"0")}</span></div>
+    <div class="tagword">${esc(c.word)}</div><div class="ipa">${esc(c.ipa)}</div><div class="ridge">${ridge(n)}</div>
+    <div class="foot"><span>Chạm để lật</span><button class="speak" data-say="word" aria-label="Phát âm">${SPEAKER}</button></div></div>`;
+  const back=`<div class="f-in"><div class="tagtop"><span>${esc(c.word)}</span><span>Nghĩa</span></div>
+    <div class="mean">${esc(c.vi)}</div><p class="def">${esc(c.def)}</p>
+    ${c.ex?`<p class="ex">${highlight(c.ex,c.hl||c.word)}<span class="vi">${esc(c.exVi)}</span></p>`:""}
+    <div class="foot" style="margin-top:auto"><span>Câu ví dụ</span><button class="speak" data-say="ex" aria-label="Đọc câu ví dụ">${SPEAKER}</button></div></div>`;
+  return {front,back};
+}
+function makeCard(c,n,{drag=true}={}){
+  const {front,back}=faces(c,n);const el=document.createElement("div");el.className="card";
+  let html=`<div class="shadow"></div><div class="solid"><div class="content front-solid">${front}</div><div class="content back-solid">${back}</div></div>`;
+  for(let i=0;i<SLICES;i++){
+    const y=(100/SLICES*i).toFixed(4);
+    const inner=`style="top:${-i*100}%;height:${SLICES*100}%"`;
+    html+=`<div class="slice" style="top:${y}%;height:${(100/SLICES).toFixed(4)}%"><div class="sflip" style="transition-delay:${i*STAGGER}ms">
+      <div class="face front"><div class="content" ${inner}>${front}</div></div>
+      <div class="face back"><div class="content" ${inner}>${back}</div></div></div></div>`;
+  }
+  html+='<div class="stamp good">Đã thuộc</div><div class="stamp bad">Học lại</div>';
+  el.innerHTML=html;
+  el.addEventListener("click",e=>{const b=e.target.closest(".speak");if(!b)return;e.stopPropagation();speak(b.dataset.say==="ex"?(c.ex||c.word):c.word)});
+  if(drag)attachDrag(el);
+  return el;
+}
+function flipEl(el){if(!el)return;el.classList.remove("flipping");void el.offsetWidth;el.classList.add("flipping");el.classList.toggle("flipped");
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("flipping"),1000+SLICES*STAGGER+80)}
+
+(function hero(){
+  const spots=[["resilient",8,10,-9],["journey",58,4,7],["eloquent",4,58,6]];
+  spots.forEach(([w,x,y,r],i)=>{const box=document.createElement("div");box.className="float";box.style.cssText=`left:${x}%;top:${y}%`;
+    const m=document.createElement("div");m.className="mini";m.style.rotate=r+"deg";const card=makeCard({word:w,...SAMPLE[w]},i+1,{drag:false});
+    m.appendChild(card);box.appendChild(m);$("latte").appendChild(box);
+    m.addEventListener("mouseenter",()=>{if(!card.classList.contains("flipped"))flipEl(card)});
+    m.addEventListener("mouseleave",()=>{if(card.classList.contains("flipped"))flipEl(card)});
+    m.addEventListener("click",()=>flipEl(card));});
+})();
+
+$("gen").onclick=async()=>{
+  if(busy)return;busy=true;const items=parse($("list").value);
+  $("rows").innerHTML="";$("bar").style.width="0";$("done").classList.remove("show");$("menuSub").textContent=items.length+" từ đang pha";
+  const rows=items.map((it,i)=>{const r=document.createElement("div");r.className="row loading";r.style.animationDelay=i*70+"ms";
+    r.innerHTML=`<span class="n">${String(i+1).padStart(2,"0")}</span><span class="w">${esc(it.word)}</span><span class="lead2"></span><span class="m"></span>`;$("rows").appendChild(r);return r});
+  const cards=[];
+  for(let i=0;i<items.length;i++){
+    $("status").textContent=`Đang pha ${i+1}/${items.length}…`;
+    await new Promise(r=>setTimeout(r,320+Math.random()*280));
+    const s=SAMPLE[items[i].word]||{pos:"",ipa:"",vi:"(chưa có nghĩa)",def:"",ex:"",exVi:""};
+    const c={word:items[i].word,...s,vi:items[i].own||s.vi};cards.push(c);
+    rows[i].classList.remove("loading");rows[i].querySelector(".m").textContent=c.vi;
+    $("bar").style.width=((i+1)/items.length*100)+"%";
+  }
+  $("status").textContent=`Xong — ${cards.length} thẻ đã sẵn sàng`;$("menuSub").textContent=cards.length+" từ · sẵn sàng";
+  start(cards);busy=false;
+};
+
+function start(cards){queue=cards.slice();total=cards.length;known=0;unknownList=[];
+  $("stage").querySelectorAll(".card").forEach(n=>n.remove());$("done").classList.remove("show");enter()}
+function enter(){
+  $("left").textContent=queue.length;$("known").textContent=known;$("unknown").textContent=unknownList.length;
+  if(!queue.length){finish();return}
+  const el=makeCard(queue[0],total-queue.length+1);$("stage").appendChild(el);
+  el.animate([{transform:"translateY(40%) rotateX(-25deg)",opacity:0},{transform:"none",opacity:1}],{duration:650,easing:"cubic-bezier(.2,.8,.2,1)"});
+}
+const topCard=()=>$("stage").querySelector(".card:not(.leaving)");
+async function decide(ok,dx=0){
+  const t=topCard();if(!t||busy)return;busy=true;
+  t.querySelector(ok?".stamp.good":".stamp.bad").classList.add("on");
+  await new Promise(r=>setTimeout(r,300));
+  t.classList.add("leaving");const c=queue.shift();ok?known++:unknownList.push(c);
+  const a=t.animate([{transform:`translateX(${dx}px) rotate(${dx/20}deg)`},{transform:`translate(${dx+(ok?90:-90)}px,-70%) rotate(${ok?10:-10}deg) rotateX(30deg)`,opacity:0}],
+    {duration:520,easing:"cubic-bezier(.55,0,.75,.3)",fill:"forwards"});
+  setTimeout(enter,180);await a.finished;t.remove();busy=false;
+}
+function attachDrag(el){let sx=0,dx=0,down=false,moved=false;
+  el.addEventListener("pointerdown",e=>{if(busy||e.target.closest(".speak"))return;down=true;moved=false;sx=e.clientX;dx=0;el.setPointerCapture(e.pointerId)});
+  el.addEventListener("pointermove",e=>{if(!down)return;dx=e.clientX-sx;if(Math.abs(dx)>6)moved=true;
+    el.style.transform=`translateX(${dx}px) rotate(${dx/20}deg)`;
+    el.querySelector(".stamp.good").style.opacity=Math.max(0,Math.min(1,dx/120));el.querySelector(".stamp.bad").style.opacity=Math.max(0,Math.min(1,-dx/120))});
+  el.addEventListener("pointerup",()=>{if(!down)return;down=false;
+    if(!moved){flipEl(el);return}
+    el.querySelectorAll(".stamp").forEach(s=>s.style.opacity="");
+    if(Math.abs(dx)>110){el.style.transform="";decide(dx>0,dx)}
+    else{el.animate([{transform:el.style.transform},{transform:"none"}],{duration:400,easing:"cubic-bezier(.3,1.4,.5,1)"});el.style.transform=""}});
+}
+function finish(){$("doneText").textContent=`Thuộc ${known} từ · còn ${unknownList.length} từ cần ôn`;$("again").style.display=unknownList.length?"":"none";$("done").classList.add("show")}
+$("again").onclick=()=>start(unknownList);
+$("flipBtn").onclick=()=>flipEl(topCard());$("yesBtn").onclick=()=>decide(true);$("noBtn").onclick=()=>decide(false);
+document.addEventListener("keydown",e=>{if(e.target.tagName==="TEXTAREA")return;
+  if(e.code==="Space"){e.preventDefault();flipEl(topCard())}
+  if(e.key==="ArrowRight")decide(true);if(e.key==="ArrowLeft")decide(false);
+  if(e.key.toLowerCase()==="s"&&queue[0])speak(queue[0].word)});
+$("gen").click();
+</script>
+</body>
+</html>
